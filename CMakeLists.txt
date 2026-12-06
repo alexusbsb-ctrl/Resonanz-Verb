@@ -21,9 +21,6 @@ juce_add_plugin(ResonanzVerb
     VST3_CATEGORIES Fx Reverb
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-# Gera JuceHeader.h, utilizado pelos arquivos em Source/.
-juce_generate_juce_header(ResonanzVerb)
-
 target_sources(ResonanzVerb PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
