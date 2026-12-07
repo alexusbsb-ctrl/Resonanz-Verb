@@ -101,6 +101,14 @@ ResonanzVerbEditor::ResonanzVerbEditor (ResonanzVerbProcessor& p) : AudioProcess
         l.setFont (juce::FontOptions (12.0f, juce::Font::bold));
         addAndMakeVisible (l);
     }
+    for (int i = 0; i < p.getNumPrograms(); ++i) presetBox.addItem (p.getProgramName (i), i + 1);
+    presetBox.setSelectedId (p.getCurrentProgram() + 1, juce::dontSendNotification);
+    presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colours::white.withAlpha (0.45f));
+    presetBox.setColour (juce::ComboBox::textColourId, Pal::ink);
+    presetBox.setColour (juce::ComboBox::outlineColourId, Pal::deep.withAlpha (0.5f));
+    presetBox.setColour (juce::ComboBox::arrowColourId, Pal::deep);
+    presetBox.onChange = [this] { proc.setCurrentProgram (presetBox.getSelectedId() - 1); };
+    addAndMakeVisible (presetBox);
     setResizable (true, true);
     setResizeLimits (620, 460, 1240, 920);
     getConstrainer()->setFixedAspectRatio (620.0 / 460.0);
@@ -162,6 +170,7 @@ void ResonanzVerbEditor::resized()
 {
     const float sc = (float) getWidth() / 620.0f;
     auto S = [sc] (float v) { return juce::roundToInt (v * sc); };
+    presetBox.setBounds (getWidth() - S (170), S (44), S (150), S (24));
     mainDial.setBounds (getWidth() / 2 - S (120), S (54), S (240), S (240));
     const int w = (getWidth() - S (32)) / 6;
     for (int i = 0; i < 6; ++i)

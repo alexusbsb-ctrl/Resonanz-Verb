@@ -2,6 +2,8 @@
 #include <JuceHeader.h>
 #include <array>
 #include <vector>
+#include <algorithm>
+#include <cmath>
 
 // Physical-modeling reverb: a digital waveguide network (DWN).
 // N bidirectional waveguides (simulated air paths between room surfaces) meet at a

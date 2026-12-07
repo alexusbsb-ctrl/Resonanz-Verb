@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include <iterator>
 
 ResonanzVerbProcessor::ResonanzVerbProcessor()
     : AudioProcessor (BusesProperties()
@@ -84,6 +85,43 @@ void ResonanzVerbProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     limiter.process (buffer);
     if (limiter.lastBlockHadInvalid()) reverb.reset(); // recover from blown-up state
     limiterGain.store (limiter.getGainReduction());
+}
+
+namespace
+{
+    struct Preset { const char* name; float mix, size, decay, damping, predelay, width, output; };
+    const Preset kPresets[] = {
+        { "Default",     30.0f, 0.60f, 2.80f, 0.45f, 12.0f, 1.00f,  0.0f },
+        { "Voz",         22.0f, 0.50f, 1.80f, 0.55f, 40.0f, 1.00f,  0.0f },
+        { "Guitarra",    28.0f, 0.55f, 2.20f, 0.45f, 20.0f, 1.20f,  0.0f },
+        { "Teclado",     32.0f, 0.70f, 3.20f, 0.40f, 15.0f, 1.30f,  0.0f },
+        { "Sopro",       26.0f, 0.65f, 2.60f, 0.50f, 25.0f, 1.10f,  0.0f },
+        { "Violino",     35.0f, 0.80f, 3.80f, 0.35f, 18.0f, 1.20f,  0.0f },
+        { "Baixo",       12.0f, 0.35f, 1.20f, 0.75f,  5.0f, 0.40f,  0.0f },
+        { "Bateria",     18.0f, 0.45f, 1.40f, 0.60f,  8.0f, 1.10f, -1.0f },
+        { "Percussao",   24.0f, 0.55f, 1.90f, 0.40f, 10.0f, 1.30f, -1.0f },
+        { "Violao",      25.0f, 0.50f, 2.00f, 0.50f, 15.0f, 1.10f,  0.0f },
+    };
+}
+
+int ResonanzVerbProcessor::getNumPrograms() { return (int) std::size (kPresets); }
+
+const juce::String ResonanzVerbProcessor::getProgramName (int index)
+{
+    return juce::isPositiveAndBelow (index, getNumPrograms()) ? juce::String (kPresets[index].name) : juce::String();
+}
+
+void ResonanzVerbProcessor::setCurrentProgram (int index)
+{
+    if (! juce::isPositiveAndBelow (index, getNumPrograms())) return;
+    currentPreset = index;
+    const auto& p = kPresets[index];
+    auto set = [this] (const char* id, float v)
+    {
+        if (auto* prm = apvts.getParameter (id)) prm->setValueNotifyingHost (prm->convertTo0to1 (v));
+    };
+    set ("mix", p.mix); set ("size", p.size); set ("decay", p.decay); set ("damping", p.damping);
+    set ("predelay", p.predelay); set ("width", p.width); set ("output", p.output);
 }
 
 juce::AudioProcessorEditor* ResonanzVerbProcessor::createEditor() { return new ResonanzVerbEditor (*this); }

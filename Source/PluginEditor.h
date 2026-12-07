@@ -22,6 +22,7 @@ private:
     using Att = juce::AudioProcessorValueTreeState::SliderAttachment;
     ResonanzVerbProcessor& proc;
     LiquidLookAndFeel lnf;
+    juce::ComboBox presetBox;
     juce::Slider mainDial;
     std::array<juce::Slider, 6> knobs;
     std::array<juce::Label, 6> labels;

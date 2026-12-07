@@ -1,6 +1,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include <cmath>
+#include <algorithm>
 
 // Output safety stage: NaN/Inf/denormal sanitizer -> fast peak limiter -> soft clipper -> hard ceiling.
 class SafetyLimiter
